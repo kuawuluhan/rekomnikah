@@ -64,4 +64,56 @@ isiPilihan(ganti("dari|Kelurahan/Desa"),W[wul[0]]);
 function opsi(name,t,def){const e=f.elements[name],s=e.tagName=="SELECT"?e:ganti(name);isiPilihan(s,t.map(x=>["",x]));s.value=def||""}
 opsi("surat|Sifat Rekomendasi",["1 - SEGERA","2 - BIASA"],"2 - BIASA");
 for(const g of ["pemohon","calon"]){opsi(g+"|Jenis Kelamin",["1 - LAKI-LAKI","2 - PEREMPUAN"]);opsi(g+"|Status",["1 - BELUM KAWIN","2 - KAWIN","3 - CERAI HIDUP","4 - CERAI MATI"]);opsi(g+"|Pekerjaan",["1 - BELUM/TIDAK BEKERJA", "2 - KARYAWAN SWASTA", "3 - PELAJAR/MAHASISWA", "4 - PEGAWAI NEGERI SIPIL (PNS)", "5 - TENTARA NASIONAL INDONESIA (TNI)", "6 - WIRASWASTA", "7 - PETANI/PEKEBUN", "8 - MENGURUS RUMAH TANGGA", "9 - PEKERJAAN LAINNYA", "10 - DOSEN", "11 - PILOT", "12 - PENGACARA", "12 - NOTARIS", "13 - ARSITEK", "14 - AKUNTAN", "15 - DOKTER", "16 - KARYAWAN BUMN", "17 - GURU", "18 - PERDAGANGAN", "19 - SOPIR", "20 - PEDAGANG", "21 - PERANGKAT DESA", "22 - NELAYAN/PERIKANAN", "23 - PETERNAK", "24 - KARYAWAN BUMD", "25 - KARYAWAN HONORER", "26 - BURUH HARIAN LEPAS", "27 - BURUH TANI/PERKEBUNAN", "28 - BURUH NELAYAN/PERIKANAN", "29 - BURUH PETERNAKAN", "30 - PEMBANTU RUMAH TANGGA", "31 - KEPOLISIAN RI (POLRI)", "32 - PENSIUNAN", "91 - IMAM MASJID", "92 - USTADZ/MUBALIGH", "93 - PRESIDEN", "94 - WAKIL PRESIDEN", "95 - ANGGOTA KABINET KEMENTRIAN", "96 - ANGGOTA DPRD PROP.", "97 - ANGGOTA DPRD KAB./KOTA", "98 - ANGGOTA LEMBAGA TINGGI LAINNYA", "99 - ARTIS", "100 - ATLIT", "101 - CHEFF", "102 - MANAJER", "103 - TENAGA TATA USAHA", "104 - OPERATOR", "105 - PEKERJA PENGOLAHAN KERAJINAN", "106 - TEKNISI", "107 - ASISTEN AHLI", "- ANGGOTA DPD RI", "- ANGGOTA BPK", "- ANGGOTA MAHKAMAH KONSTITUSI", "- DUTA BESAR", "- GUBERNUR", "- WAKIL GUBERNUR", "- BUPATI", "- WAKIL BUPATI", "- WALIKOTA", "- WAKIL WALIKOTA", "- KONSULTAN", "- PERAWAT", "- APOTEKER", "- PSIKIATER / PSIKOLOG", "- PENYIAR RADIO", "- PENYIAR TELEVISI", "- PELAUT", "- PENELITI", "- PIALANG", "- PARANORMAL", "- KEPALA DESA", "- BIARAWAN / BIARAWATI", "- BIDAN", "- INDUSTRI", "- PENATA RAMBUT", "- MEKANIK", "- PENATA RIAS", "- TUKANG GIGI", "- TUKANG JAHIT", "- TUKANG LAS / PANDAI BESI", "- TUKANG SOL SEPATU", "- TUKANG KAYU", "- TUKANG BATU", "- TUKANG LISTRIK", "- TUKANG CUKUR", "- TRANSPORTASI", "- KONSTRUKSI", "- PENATA BUSANA", "- SENIMAN", "- TABIB", "- PARAJI", "- PERANCANG BUSANA", "- PENTERJEMAH", "- PENDETA", "- PASTOR", "- WARTAWAN", "- JURU MASAK", "- PROMOTOR ACARA", "- ANGGOTA DPR RI"])}
-</script></body></html>
+</script><script>
+// GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
+const API="https://script.google.com/macros/s/AKfycbxEwSlyzsc91YAWxG2tKWlKmp0SP_nT31wrn3Oh-7UfXiHu66FfmgpCbpEobkNfyq3t/exec";
+
+const admin=location.hash==="#admin";
+addEventListener("hashchange",()=>location.reload());
+const $=id=>document.getElementById(id);
+const tgl=f.elements["surat|Tanggal Surat Rekomendasi"],nomor=f.elements["surat|Nomor Surat Rekomendasi"];
+function susun(){const [y,m]=tgl.value.split("-");nomor.value=y?`B-xxx/Kua.13.32.25/PW.01/Rek/${m}/${y}`:""}
+tgl.onchange=susun;susun();
+const awal=Object.fromEntries([...f.elements].map(e=>[e.name,e.value]));
+
+async function api(isi){
+ if(!API.startsWith("https://"))throw new Error("URL Web App belum diisi");
+ const r=await fetch(API,{method:"POST",body:JSON.stringify(isi)});
+ const j=await r.json();
+ if(!j.ok)throw new Error(j.pesan||"Gagal");
+ return j;
+}
+
+if(admin){
+ document.querySelector("h1").textContent="Admin rekomendasi nikah";
+ f.insertAdjacentHTML("beforebegin",`<label>Kata sandi admin<input type="password" id="sandi"></label>
+<button type="button" id="muat" class="b">Muat daftar pemohon</button>
+<label>Pemohon<select id="daftar"><option value="">Belum dimuat</option></select></label>
+<button type="button" id="hapus" class="r">Hapus data pemohon ini</button>`);
+ let data=[];
+ const isiForm=d=>{for(const name in awal){const e=f.elements[name];e.value=d[name]??awal[name];if(e.tagName==="SELECT"&&e.onchange)e.onchange()}susun()};
+ const tampil=()=>{const s=$("daftar");s.innerHTML="";s.add(new Option(data.length?"Pilih pemohon":"Tidak ada data",""));data.forEach(x=>s.add(new Option(`${x.nama} (${x.waktu})`,x.id)))};
+ $("muat").onclick=async()=>{try{data=(await api({aksi:"daftar",sandi:$("sandi").value})).data;tampil()}catch(e){alert(e.message)}};
+ $("daftar").onchange=()=>{const x=data.find(x=>x.id===$("daftar").value);isiForm(x?x.isi:{})};
+ $("hapus").onclick=async()=>{const id=$("daftar").value;if(!id||!confirm("Hapus data ini dari Sheets?"))return;
+  try{await api({aksi:"hapus",sandi:$("sandi").value,id});data=data.filter(x=>x.id!==id);tampil();isiForm({})}catch(e){alert(e.message)}};
+ const salin=$("d").onclick;
+ $("d").onclick=()=>{if(!nomor.value.includes("xxx")||confirm("Nomor surat masih xxx. Tetap salin?"))salin()};
+}else{
+ // sembunyikan bagian khusus admin (Detail surat)
+ const h=[...f.querySelectorAll("h3")];
+ for(let e=h[0];e&&e!==h[1];e=e.nextElementSibling)e.style.display="none";
+ $("d").style.display=$("s").style.display="none";
+ $("x").insertAdjacentHTML("beforebegin",'<button type="button" id="kirim">Kirim ke KUA</button>');
+ $("kirim").onclick=async()=>{
+  const v=n=>f.elements[n].value.trim();
+  if(!/^\d{16}$/.test(v("pemohon|NIK Pemohon")))return alert("NIK Pemohon harus 16 angka");
+  if(!v("pemohon|Nama Lengkap Pemohon")||!v("calon|Nama Lengkap Pasangan"))return alert("Nama pemohon dan pasangan wajib diisi");
+  const isi=Object.fromEntries([...new FormData(f)].filter(([k,x])=>x&&!k.startsWith("surat|")));
+  const b=$("kirim");b.disabled=true;b.textContent="Mengirim...";
+  try{await api({aksi:"kirim",isi});b.textContent="Terkirim";alert("Data terkirim. Silakan datang ke KUA Wuluhan dan sebutkan nama Anda.")}
+  catch(e){b.disabled=false;b.textContent="Kirim ke KUA";alert("Gagal mengirim: "+e.message)}
+ };
+}
+</script>
+</body></html>
