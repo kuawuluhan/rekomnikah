@@ -42,7 +42,7 @@ const f=document.getElementById("f"),out=document.getElementById("out");
 G.forEach(([g,title,fs])=>{
  f.insertAdjacentHTML("beforeend",`<h3>${title}</h3>`);
  fs.forEach(([n,t="t",v="",o])=>{
-  const l=document.createElement("label");l.textContent=n;
+  const l=document.createElement("label");l.textContent=n.replace("(Nama Jalan","(Nama Dusun Jalan");
   const i=document.createElement(t=="s"?"select":"input");
   if(o)["",...o].forEach(x=>i.add(new Option(x||"Pilih",x)));else i.type=t=="t"?"text":t;
   i.name=g+"|"+n;i.defaultValue=v;l.append(i);f.append(l);
