@@ -105,14 +105,29 @@ if(admin){
  for(let e=h[0];e&&e!==h[1];e=e.nextElementSibling)e.style.display="none";
  $("d").style.display=$("s").style.display="none";
  $("x").insertAdjacentHTML("beforebegin",'<button type="button" id="kirim">Kirim ke KUA</button>');
+ // isian disimpan di perangkat pemohon selama 24 jam
+ const K="rekomNikah";
+ let simpanan={};
+ try{const x=JSON.parse(localStorage.getItem(K));if(x&&Date.now()-x.waktu<864e5)simpanan=x;else localStorage.removeItem(K)}catch{}
+ const id=simpanan.id||crypto.randomUUID();
+ let terkirim=!!simpanan.terkirim;
+ const ambil=()=>Object.fromEntries([...new FormData(f)].filter(([k,x])=>x&&!k.startsWith("surat|")));
+ const simpan=()=>{try{localStorage.setItem(K,JSON.stringify({id,terkirim,waktu:Date.now(),isi:ambil()}))}catch{}};
+ if(simpanan.isi){
+  for(const name in awal){if(name.startsWith("surat|"))continue;const e=f.elements[name];e.value=simpanan.isi[name]??awal[name];if(e.tagName==="SELECT"&&e.onchange)e.onchange()}
+  if(terkirim)$("kirim").textContent="Kirim ulang perbaikan";
+ }
+ f.addEventListener("input",simpan);f.addEventListener("change",simpan);
+ f.onsubmit=e=>e.preventDefault();
+ $("x").onclick=()=>{if(confirm("Kosongkan semua isian?")){try{localStorage.removeItem(K)}catch{}f.reset();location.reload()}};
  $("kirim").onclick=async()=>{
   const v=n=>f.elements[n].value.trim();
   if(!/^\d{16}$/.test(v("pemohon|NIK Pemohon")))return alert("NIK Pemohon harus 16 angka");
   if(!v("pemohon|Nama Lengkap Pemohon")||!v("calon|Nama Lengkap Pasangan"))return alert("Nama pemohon dan pasangan wajib diisi");
-  const isi=Object.fromEntries([...new FormData(f)].filter(([k,x])=>x&&!k.startsWith("surat|")));
+  const isi=ambil();
   const b=$("kirim");b.disabled=true;b.textContent="Mengirim...";
-  try{await api({aksi:"kirim",isi});b.textContent="Terkirim";alert("Data terkirim. Silakan datang ke KUA Wuluhan dan sebutkan nama Anda.")}
-  catch(e){b.disabled=false;b.textContent="Kirim ke KUA";alert("Gagal mengirim: "+e.message)}
+  try{await api({aksi:"kirim",id,isi});terkirim=true;simpan();b.disabled=false;b.textContent="Kirim ulang perbaikan";alert("Data terkirim. Silakan datang ke KUA Wuluhan dan sebutkan nama Anda.")}
+  catch(e){b.disabled=false;b.textContent=terkirim?"Kirim ulang perbaikan":"Kirim ke KUA";alert("Gagal mengirim: "+e.message)}
  };
 }
 </script>
