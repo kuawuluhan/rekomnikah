@@ -88,12 +88,30 @@ if(admin){
  document.querySelector("h1").textContent="Admin rekomendasi nikah";
  f.insertAdjacentHTML("beforebegin",`<label>Kata sandi admin<input type="password" id="sandi"></label>
 <button type="button" id="muat" class="b">Muat daftar pemohon</button>
+<p id="status" role="status" style="font-weight:700"></p>
+<button type="button" id="lupa" class="r" hidden>Lupakan sandi di perangkat ini</button>
 <label>Pemohon<select id="daftar"><option value="">Belum dimuat</option></select></label>
 <button type="button" id="hapus" class="r">Hapus data pemohon ini</button>`);
  let data=[];
  const isiForm=d=>{for(const name in awal){const e=f.elements[name];e.value=d[name]??awal[name];if(e.tagName==="SELECT"&&e.onchange)e.onchange()}susun()};
  const tampil=()=>{const s=$("daftar");s.innerHTML="";s.add(new Option(data.length?"Pilih pemohon":"Tidak ada data",""));data.forEach(x=>s.add(new Option(`${x.nama} (${x.waktu})`,x.id)))};
- $("muat").onclick=async()=>{try{data=(await api({aksi:"daftar",sandi:$("sandi").value})).data;tampil()}catch(e){alert(e.message)}};
+ let sibuk=false;
+ const KS="rekomSandi";
+ const lupa=()=>{try{localStorage.removeItem(KS)}catch{}$("lupa").hidden=true};
+ $("lupa").onclick=()=>{lupa();$("sandi").value="";data=[];tampil();isiForm({});info("Sandi sudah dihapus dari perangkat ini","#17425a")};
+ const info=(t,w)=>{$("status").textContent=t;$("status").style.color=w};
+ const muat=async()=>{
+  if(sibuk)return;
+  if(!$("sandi").value)return info("Isi kata sandi dulu","#c0392b");
+  sibuk=true;info("Memeriksa sandi, mohon tunggu...","#17425a");
+  try{data=(await api({aksi:"daftar",sandi:$("sandi").value})).data;tampil();info(`✅ Berhasil. ${data.length} pemohon dimuat.`,"#2e7d32");try{localStorage.setItem(KS,$("sandi").value);$("lupa").hidden=false}catch{}}
+  catch(e){data=[];tampil();info("❌ Gagal: "+e.message,"#c0392b");if(e.message==="Kata sandi salah"){lupa();$("sandi").value=""}}
+  sibuk=false;
+ };
+ $("muat").onclick=muat;
+ $("sandi").onchange=muat;
+ let tersimpan="";try{tersimpan=localStorage.getItem(KS)||""}catch{}
+ if(tersimpan){$("sandi").value=tersimpan;$("lupa").hidden=false;muat()}
  $("daftar").onchange=()=>{const x=data.find(x=>x.id===$("daftar").value);isiForm(x?x.isi:{})};
  $("hapus").onclick=async()=>{const id=$("daftar").value;if(!id||!confirm("Hapus data ini dari Sheets?"))return;
   try{await api({aksi:"hapus",sandi:$("sandi").value,id});data=data.filter(x=>x.id!==id);tampil();isiForm({})}catch(e){alert(e.message)}};
