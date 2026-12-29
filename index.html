@@ -12,6 +12,15 @@ input,select,textarea{box-sizing:border-box;width:100%;padding:11px;margin-top:6
 button{padding:13px;margin-top:12px;width:100%;border:0;border-radius:4px;background:#5cb85c;color:#fff;font:inherit;font-weight:700}
 .b{background:#17425a}.r{background:#e84a5f}
 #out{display:none;height:90px;font-size:11px}
+/* tampilan komputer */
+@media (min-width:900px){
+ main{max-width:1100px;padding:24px}
+ #f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px;align-items:end}
+ #f h3{grid-column:1/-1}
+ #f input,#f select{height:44px}
+ main>label,main>p{max-width:440px;margin-left:auto;margin-right:auto}
+ main>button:not([hidden]){display:block;max-width:440px;margin-left:auto;margin-right:auto}
+}
 </style></head><body><main>
 <h1>Tambah rekomendasi nikah</h1>
 <form id="f"></form>
@@ -104,8 +113,8 @@ if(admin){
   if(sibuk)return;
   if(!$("sandi").value)return info("Isi kata sandi dulu","#c0392b");
   sibuk=true;info("Memeriksa sandi, mohon tunggu...","#17425a");
-  try{data=(await api({aksi:"daftar",sandi:$("sandi").value})).data;tampil();info(`✅ Berhasil. ${data.length} pemohon dimuat.`,"#2e7d32");try{localStorage.setItem(KS,$("sandi").value);$("lupa").hidden=false}catch{}}
-  catch(e){data=[];tampil();info("❌ Gagal: "+e.message,"#c0392b");if(e.message==="Kata sandi salah"){lupa();$("sandi").value=""}}
+  try{data=(await api({aksi:"daftar",sandi:$("sandi").value})).data;tampil();info(`Berhasil. ${data.length} pemohon dimuat.`,"#2e7d32");try{localStorage.setItem(KS,$("sandi").value);$("lupa").hidden=false}catch{}}
+  catch(e){data=[];tampil();info("Gagal: "+e.message,"#c0392b");if(e.message==="Kata sandi salah"){lupa();$("sandi").value=""}}
   sibuk=false;
  };
  $("muat").onclick=muat;
