@@ -12,6 +12,7 @@ input,select,textarea{box-sizing:border-box;width:100%;padding:11px;margin-top:6
 button{padding:13px;margin-top:12px;width:100%;border:0;border-radius:4px;background:#5cb85c;color:#fff;font:inherit;font-weight:700}
 .b{background:#17425a}.r{background:#e84a5f}
 #out{display:none;height:90px;font-size:11px}
+.awas{grid-column:1/-1;margin-top:6px;color:#c0392b;font-weight:700}
 .pratinjau{grid-column:1/-1;margin-top:16px;padding:14px 16px;border:1px solid #ddd;border-radius:10px;background:#f4f6f5}
 .pratinjau small{display:block;color:#666;font-weight:700;letter-spacing:.04em}
 .pratinjau div{margin-top:4px;line-height:1.5;text-transform:uppercase;overflow-wrap:anywhere}
@@ -84,12 +85,17 @@ const API="https://script.google.com/macros/s/AKfycbxEwSlyzsc91YAWxG2tKWlKmp0SP_
 const kotak=["pemohon","calon"].map(g=>{
  const d=document.createElement("div");d.className="pratinjau";
  d.innerHTML="<small>PRATINJAU ALAMAT LENGKAP</small><div></div>";
- f.elements[g+"|Alamat (Nama Jalan/Gang/No. Rumah)"].parentElement.after(d);
- return [g,d.lastChild];
+ const a=f.elements[g+"|Alamat (Nama Jalan/Gang/No. Rumah)"],w=document.createElement("div");
+ a.placeholder="Cukup dusun/jalan, cth: Dusun Krajan";
+ w.className="awas";w.setAttribute("role","alert");w.hidden=true;
+ w.textContent="Cukup isi nama dusun/jalan saja. RT, RW, desa, kecamatan, dan kabupaten sudah ada kolomnya sendiri.";
+ a.parentElement.after(w,d);
+ return [g,d.lastChild,w];
 });
 function pratinjau(){
- kotak.forEach(([g,el])=>{
+ kotak.forEach(([g,el,w])=>{
   const v=n=>f.elements[g+"|"+n].value.trim();
+  w.hidden=!/\b(RT|RW)(?![a-z])|\b(DESA|KEL|KELURAHAN|KEC|KECAMATAN|KAB|KABUPATEN)\b/i.test(v("Alamat (Nama Jalan/Gang/No. Rumah)"));
   const rtrw=[["RT",v("RT")],["RW",v("RW")]].filter(x=>x[1]).map(x=>x.join(" ")).join("/");
   el.textContent=[v("Alamat (Nama Jalan/Gang/No. Rumah)"),rtrw,v("Kelurahan/Desa"),v("Kecamatan"),v("Kabupaten/Kota"),v("Provinsi")].filter(Boolean).join(", ")||"-";
  });
