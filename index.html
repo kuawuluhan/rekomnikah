@@ -12,6 +12,9 @@ input,select,textarea{box-sizing:border-box;width:100%;padding:11px;margin-top:6
 button{padding:13px;margin-top:12px;width:100%;border:0;border-radius:4px;background:#5cb85c;color:#fff;font:inherit;font-weight:700}
 .b{background:#17425a}.r{background:#e84a5f}
 #out{display:none;height:90px;font-size:11px}
+.pratinjau{grid-column:1/-1;margin-top:16px;padding:14px 16px;border:1px solid #ddd;border-radius:10px;background:#f4f6f5}
+.pratinjau small{display:block;color:#666;font-weight:700;letter-spacing:.04em}
+.pratinjau div{margin-top:4px;line-height:1.5;text-transform:uppercase;overflow-wrap:anywhere}
 /* tampilan komputer */
 @media (min-width:900px){
  main{max-width:1100px;padding:24px}
@@ -77,6 +80,22 @@ for(const g of ["pemohon","calon"]){opsi(g+"|Jenis Kelamin",["1 - LAKI-LAKI","2 
 // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
 const API="https://script.google.com/macros/s/AKfycbxEwSlyzsc91YAWxG2tKWlKmp0SP_nT31wrn3Oh-7UfXiHu66FfmgpCbpEobkNfyq3t/exec";
 
+// pratinjau alamat lengkap, susunannya seperti di SIMKAH
+const kotak=["pemohon","calon"].map(g=>{
+ const d=document.createElement("div");d.className="pratinjau";
+ d.innerHTML="<small>PRATINJAU ALAMAT LENGKAP</small><div></div>";
+ f.elements[g+"|Alamat (Nama Jalan/Gang/No. Rumah)"].parentElement.after(d);
+ return [g,d.lastChild];
+});
+function pratinjau(){
+ kotak.forEach(([g,el])=>{
+  const v=n=>f.elements[g+"|"+n].value.trim();
+  const rtrw=[["RT",v("RT")],["RW",v("RW")]].filter(x=>x[1]).map(x=>x.join(" ")).join("/");
+  el.textContent=[v("Alamat (Nama Jalan/Gang/No. Rumah)"),rtrw,v("Kelurahan/Desa"),v("Kecamatan"),v("Kabupaten/Kota"),v("Provinsi")].filter(Boolean).join(", ")||"-";
+ });
+}
+f.addEventListener("input",pratinjau);f.addEventListener("change",pratinjau);pratinjau();
+
 const admin=location.hash==="#admin";
 addEventListener("hashchange",()=>location.reload());
 const $=id=>document.getElementById(id);
@@ -102,7 +121,7 @@ if(admin){
 <label>Pemohon<select id="daftar"><option value="">Belum dimuat</option></select></label>
 <button type="button" id="hapus" class="r">Hapus data pemohon ini</button>`);
  let data=[];
- const isiForm=d=>{for(const name in awal){const e=f.elements[name];e.value=d[name]??awal[name];if(e.tagName==="SELECT"&&e.onchange)e.onchange()}susun()};
+ const isiForm=d=>{for(const name in awal){const e=f.elements[name];e.value=d[name]??awal[name];if(e.tagName==="SELECT"&&e.onchange)e.onchange()}susun();pratinjau()};
  const tampil=()=>{const s=$("daftar");s.innerHTML="";s.add(new Option(data.length?"Pilih pemohon":"Tidak ada data",""));data.forEach(x=>s.add(new Option(`${x.nama} (${x.waktu})`,x.id)))};
  let sibuk=false;
  const KS="rekomSandi";
@@ -143,6 +162,7 @@ if(admin){
  if(simpanan.isi){
   for(const name in awal){if(name.startsWith("surat|"))continue;const e=f.elements[name];e.value=simpanan.isi[name]??awal[name];if(e.tagName==="SELECT"&&e.onchange)e.onchange()}
   if(terkirim)$("kirim").textContent="Kirim ulang perbaikan";
+  pratinjau();
  }
  f.addEventListener("input",simpan);f.addEventListener("change",simpan);
  f.onsubmit=e=>e.preventDefault();
