@@ -2,18 +2,20 @@
 const huruf=s=>String(s||"").toUpperCase().replace(/[^A-Z]/g,"");
 const BLN="JAN FEB MAR APR MEI JUN JUL AGU SEP OKT NOV DES".split(" ");
 function tanggal(v){const m=/(\d{1,2})\s*[-\/. ]?\s*([a-z]+|\d{1,2})\s*[-\/. ]?\s*((?:19|20)\d\d)/i.exec(v);if(!m)return"";const b=/\d/.test(m[2])?+m[2]:BLN.indexOf(m[2].slice(0,3).toUpperCase().replace("AGS","AGU"))+1;return b>0&&b<13?m[3]+"-"+String(b).padStart(2,"0")+"-"+m[1].padStart(2,"0"):""}
-function baca(teks){const P=[{},{},{}];let p=0,n=0,al=false;
- for(const L of teks.split("\n")){const v=L.includes(":")?L.slice(L.indexOf(":")+1).trim():"",k=huruf(L.split(":")[0]);if(/DEMIKIAN/i.test(L))break;const o=()=>P[p];
-  if(/NAMA(LENGKAP|DANALIAS)/.test(k)){p=Math.min(++n,2);o().nama=v;al=false}
-  else if(!n&&k=="NAMA")o().nama=v;
-  else if(/INDUK|NIK$/.test(k))o().nik=(v||L.replace(/^\D*\d\.\s/,"")).replace(/\D/g,"");
-  else if(/TEMPAT.*LAHIR/.test(k)){o().tgl=tanggal(v);o().tempat=v.split(/,|\d/)[0].trim()}
-  else if(/PENDIDIKAN/.test(k))o().didik=v;
-  else if(/PEKERJAAN/.test(k))o().kerja=v;
-  else if(/ALAMAT/.test(k)){o().alamat=v;al=true;continue}
-  else if(/LAKILAKI|PEREMPUAN/.test(k)){const s=L.slice(L.lastIndexOf(":")+1);if(!/jejaka.*duda|perawan.*janda/i.test(s)&&huruf(s))P[0].status=s}
-  else if(al&&!v&&/kec|kab|desa|jember/i.test(L)){o().alamat+=" "+L.trim();continue}
-  al=false}
+function baca(teks){const P=[{},{},{}];let n=0,tunggu="";
+ const LABEL=[["lengkap",/^nama\s*[l1i]engkap(\s*dan\s*a[l1i]{1,2}as)?/i],["x",/^nama\s*(istri|suami)/i],["nama",/^nama/i],["nik",/^(.*?induk\s*kependuduk\w*(\s*\(?\s*n[il1]k\s*\)?)?|n[il1]k\b)/i],["tgl",/^.*?tang+a[l1i]\s*[l1i]ahir/i],["didik",/^.*?pendidikan(\s*terakhir)?/i],["kerja",/^pekerjaan/i],["alamat",/^a[l1i]amat/i],["x",/^(jenis\s*ke|kewarga|agama|status|atau\s*beristri|dengan\s*seorang|ada[l1i]ah\s*benar)/i]];
+ const isi=(k,v)=>{const o=P[Math.min(n,2)];
+  if(k=="nama"||k=="lengkap")o.nama=v;
+  else if(k=="nik")o.nik=v.replace(/[oO]/g,"0").replace(/[lI|]/g,"1").replace(/\D/g,"");
+  else if(k=="tgl"){o.tgl=tanggal(v);o.tempat=v.split(/,|\d/)[0].trim()}
+  else if(k=="alamat")o.alamat=(o.alamat?o.alamat+" ":"")+v;
+  else o[k]=v};
+ for(const L of teks.split("\n")){if(/demikian/i.test(L))break;
+  const s=L.replace(/^\s*(\d{1,2}|[ab])\s*[.)]?\s+|^\s*\d{1,2}[.)]?\s*/i,"").trim(),bersih=t=>t.replace(/^[\s:;=|.,]+/,"").trim();
+  if(/(laki\W*laki|perempuan)\W*(perawan|jejaka)/i.test(s)){const v=bersih(s.replace(/^.*?(jejaka\W*duda|perawan\W*janda)/i,""));if(/[a-z]/i.test(v))P[0].status=v;tunggu="";continue}
+  const h=LABEL.find(x=>x[1].test(s));
+  if(h){let[k,r]=h;tunggu="";if(k=="lengkap")n++;if(k=="nama"&&n)k="x";if(k=="x")continue;const v=bersih(s.replace(r,""));if(v)isi(k,v);if(!v||k=="alamat")tunggu=k}
+  else if(tunggu){const v=bersih(s);if(!v)continue;if(tunggu=="alamat"&&P[Math.min(n,2)].alamat&&!/kec|kab|desa|jember|rt|rw/i.test(v)){tunggu="";continue}isi(tunggu,v);if(tunggu!="alamat")tunggu=""}}
  return P}
 const cocok=(code,t)=>(W[code]||[]).filter(([,n])=>t.includes(huruf(n.replace(/^(KAB\.|KABUPATEN|KOTA)\s*/,"")))).sort((a,b)=>b[1].length-a[1].length)[0];
 function alamat(s=""){const r={},m=/(?:r\s*t\W*(?:r\s*w\W*)?)?(\d{1,3})\s*(?:\/|\W*r\s*w\W*)\s*(\d{1,3})/i.exec(s);
@@ -55,6 +57,6 @@ async function ocr(){if(svc)return svc;let m;for(const u of ["https://esm.sh/ppu
 const box=document.createElement("div");
 for(const [jk,j] of [["suami","Suami"],["istri","Istri"]]){const b=document.createElement("button"),i=document.createElement("input");b.type="button";b.textContent="📷 Scan N1 "+j;i.type="file";i.accept="image/*";i.hidden=true;b.onclick=()=>i.click();
  i.onchange=async()=>{const file=i.files[0];if(!file)return;i.value="";b.disabled=true;b.textContent="Membaca N1... (pertama kali agak lama)";
-  try{const img=await createImageBitmap(file),k=Math.min(1,2200/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);isiN1(baris(await(await ocr()).recognize(c)),jk)}
+  try{const img=await createImageBitmap(file),k=Math.min(1,2200/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);const teks=baris(await(await ocr()).recognize(c));lihat.value=teks;tombol.hidden=false;isiN1(teks,jk)}
   catch(e){alert("Gagal membaca: "+e.message)}b.disabled=false;b.textContent="📷 Scan N1 "+j};box.append(b,i)}
-f.before(box);window.isiN1=isiN1})();
+const tombol=document.createElement("button"),lihat=document.createElement("textarea");tombol.type="button";tombol.textContent="Lihat teks hasil scan";tombol.hidden=lihat.hidden=true;lihat.readOnly=true;lihat.style.cssText="box-sizing:border-box;width:100%;height:220px;font-size:12px";tombol.onclick=()=>lihat.hidden=!lihat.hidden;box.append(tombol,lihat);f.before(box);window.isiN1=isiN1})();
