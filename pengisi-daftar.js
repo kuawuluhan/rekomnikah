@@ -20,7 +20,7 @@ b.onclick=async()=>{if(busy)return;let D;try{D=JSON.parse(a.value)}catch(z){retu
   for(const s of ["SUAMI","AYAH SUAMI","IBU SUAMI","ISTRI","AYAH ISTRI","IBU ISTRI"]){const tab=[...document.querySelectorAll(".dx-tab,[role=tab],.nav-link,li,a,button,div,span")].filter(e=>!d.contains(e)&&see(e)&&N(e.textContent)==s).pop();if(tab){tab.click();await W(700);await isiTab()}}
   if(gagal.size){pesan="Belum terisi: "+[...gagal].join(", ")+". Lengkapi lalu ketuk lagi.";break}
   if(!ada){pesan="Tidak ada kolom lagi di tab ini. Periksa dan lanjutkan manual.";break}
-  const next=[...document.querySelectorAll(".dx-button,button")].filter(e=>!d.contains(e)&&see(e)&&/^\W*(SELANJUTNYA|LANJUT)/.test(N(e.textContent))).pop();
+  let next;for(let w=0;w<20;w++){next=[...document.querySelectorAll(".dx-button,button")].filter(e=>!d.contains(e)&&see(e)&&!e.disabled&&!e.classList.contains("dx-state-disabled")&&/^\W*(SELANJUTNYA|LANJUT)/.test(N(e.textContent))).pop();if(next)break;b.textContent="Menunggu loading...";await W(500)}
   if(!next){pesan="Tombol Selanjutnya tidak ditemukan.";break}
   const tanda=()=>[...document.querySelectorAll("input")].filter(e=>see(e)&&!d.contains(e)).map(e=>e.id).join(),sblm=tanda();next.click();await W(2500);
   if(tanda()==sblm){pesan="SIMKAH belum mau lanjut. Lengkapi yang ditandai lalu ketuk lagi.";break}}}
