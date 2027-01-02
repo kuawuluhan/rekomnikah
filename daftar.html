@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daftar Nikah KUA Wuluhan</title><style>
+body{font:15px system-ui,sans-serif;background:#eef4f1;margin:0;padding:12px;color:#13241c}main{max-width:520px;margin:auto}h1{font-size:20px;color:#146c43}
+details{background:#fff;border-radius:12px;padding:12px;margin:10px 0}summary{font-weight:700;color:#146c43}label{display:block;margin-top:10px;font-size:13px}
+input,select,button{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd8d1;border-radius:8px;font:inherit;background:#fff;color:#13241c}button{background:#198754;color:#fff;font-weight:700;margin-top:8px}[hidden]{display:none}</style></head><body><main><h1>Pendaftaran Nikah</h1>
+<div id="adm" hidden><input id="sandi" type="password" placeholder="Kata sandi admin"><button id="muat">Muat daftar</button><select id="list"></select><button id="titip">Kirim ke pop-up</button><button id="hapus">Hapus data ini</button><button id="skrip">Salin skrip pengisi</button></div>
+<form id="f"></form></main><script src="wilayah.js"></script><script>
+const API="https://script.google.com/macros/s/AKfycbxEwSlyzsc91YAWxG2tKWlKmp0SP_nT31wrn3Oh-7UfXiHu66FfmgpCbpEobkNfyq3t/exec",JOB=["BELUM/TIDAK BEKERJA", "KARYAWAN SWASTA", "PELAJAR/MAHASISWA", "PEGAWAI NEGERI SIPIL (PNS)", "TENTARA NASIONAL INDONESIA (TNI)", "WIRASWASTA", "PETANI/PEKEBUN", "MENGURUS RUMAH TANGGA", "PEKERJAAN LAINNYA", "DOSEN", "PILOT", "PENGACARA", "NOTARIS", "ARSITEK", "AKUNTAN", "DOKTER", "KARYAWAN BUMN", "GURU", "PERDAGANGAN", "SOPIR", "PEDAGANG", "PERANGKAT DESA", "NELAYAN/PERIKANAN", "PETERNAK", "KARYAWAN BUMD", "KARYAWAN HONORER", "BURUH HARIAN LEPAS", "BURUH TANI/PERKEBUNAN", "BURUH NELAYAN/PERIKANAN", "BURUH PETERNAKAN", "PEMBANTU RUMAH TANGGA", "KEPOLISIAN RI (POLRI)", "PENSIUNAN", "IMAM MASJID", "USTADZ/MUBALIGH", "PRESIDEN", "WAKIL PRESIDEN", "ANGGOTA KABINET KEMENTRIAN", "ANGGOTA DPRD PROP.", "ANGGOTA DPRD KAB./KOTA", "ANGGOTA LEMBAGA TINGGI LAINNYA", "ARTIS", "ATLIT", "CHEFF", "MANAJER", "TENAGA TATA USAHA", "OPERATOR", "PEKERJA PENGOLAHAN KERAJINAN", "TEKNISI", "ASISTEN AHLI", "ANGGOTA DPD RI", "ANGGOTA BPK", "ANGGOTA MAHKAMAH KONSTITUSI", "DUTA BESAR", "GUBERNUR", "WAKIL GUBERNUR", "BUPATI", "WAKIL BUPATI", "WALIKOTA", "WAKIL WALIKOTA", "KONSULTAN", "PERAWAT", "APOTEKER", "PSIKIATER / PSIKOLOG", "PENYIAR RADIO", "PENYIAR TELEVISI", "PELAUT", "PENELITI", "PIALANG", "PARANORMAL", "KEPALA DESA", "BIARAWAN / BIARAWATI", "BIDAN", "INDUSTRI", "PENATA RAMBUT", "MEKANIK", "PENATA RIAS", "TUKANG GIGI", "TUKANG JAHIT", "TUKANG LAS / PANDAI BESI", "TUKANG SOL SEPATU", "TUKANG KAYU", "TUKANG BATU", "TUKANG LISTRIK", "TUKANG CUKUR", "TRANSPORTASI", "KONSTRUKSI", "PENATA BUSANA", "SENIMAN", "TABIB", "PARAJI", "PERANCANG BUSANA", "PENTERJEMAH", "PENDETA", "PASTOR", "WARTAWAN", "JURU MASAK", "PROMOTOR ACARA", "ANGGOTA DPR RI"],$=i=>document.getElementById(i),f=$("f"),ADMIN=location.hash=="#admin";
+const EDU=["TIDAK/BLM SEKOLAH","BELUM TAMAT SD/SEDERAJAT","TAMAT SD/SEDERAJAT","SLTP/SEDERAJAT","SLTA/SEDERAJAT","DIPLOMA I/II","AKADEMI/DIPLOMA III/SARJANA MUDA","DIPLOMA IV/STRATA I","STRATA-II","STRATA-III"];
+const opt=a=>'<option value="">- pilih -</option>'+a.map(x=>'<option>'+x+'</option>').join("");
+const F=(n,l,t="text",o)=>'<label>'+l+(o?'<select name="'+n+'" required>'+opt(o)+'</select>':'<input name="'+n+'" type="'+t+'" required>')+'</label>';
+const wil=(names,labels)=>names.map((n,i)=>'<label>'+labels[i]+'<select name="'+n+'" data-w="'+names.join()+'" required></select></label>').join("");
+const L=["Provinsi","Kabupaten/Kota","Kecamatan","Kelurahan/Desa"];
+function orang(s,judul,ortu){let h="";
+ if(ortu)h+=F("meninggal_"+s,"Status Keberadaan","",["ADA","TIDAK DIKETAHUI","MENINGGAL"]);
+ h+=F("nama_"+s,"Nama")+'<div data-ada="'+(ortu?s:"")+'">'+F("nik_"+s,"NIK")+F("tempat_lahir_"+s,"Tempat Lahir")+F("tgl_lahir_"+s,"Tanggal Lahir","date")+wil(["provinsi","kabupaten","kecamatan","kelurahan"].map(x=>"id_"+x+"_"+s),L)+F("rt_"+s,"RT")+F("rw_"+s,"RW")+F("alamat_"+s,"Alamat (jalan/dusun, no. rumah)")+F("agama_"+s,"Agama","",["ISLAM"])+F("pekerjaan_"+s,"Pekerjaan","",JOB);
+ if(!ortu)h+=F("pekerjaan_lainnya_"+s,"Jika Pekerjaan Lainnya")+F("status_"+s,"Status","",["BELUM KAWIN","KAWIN","CERAI HIDUP","CERAI MATI"])+F("pendidikan_"+s,"Pendidikan","",EDU)+F("no_"+s,"No HP","tel")+F("email_"+s,"Email","email");
+ return '<details><summary>'+judul+'</summary>'+h+'</div></details>'}
+f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+wil(["id_provinsi","id_kabkota","id_kecamatan"],L)+F("id_kua","KUA")+F("nikahdi","Nikah Di","",["DI KUA","DI LUAR KUA"])+F("tgl_akad","Tanggal Akad","date")+F("jamakad","Jam Akad","",Array.from({length:40},(_,i)=>String(1+(i>>1)).padStart(2,"0")+(i%2?":30":":00")))+F("no_dispensasi","No. Surat Dispensasi Kecamatan (jika ada)")+'<div id="luar">'+F("id_desa","Desa lokasi akad")+F("lokasi_akad","Alamat Lokasi Akad")+'</div></details>'
++orang("suami","Calon Suami")+orang("ayahsuami","Ayah Suami",1)+orang("ibusuami","Ibu Suami",1)+orang("istri","Calon Istri")+orang("ayahistri","Ayah Istri",1)+orang("ibuistri","Ibu Istri",1)+'<button id="kirim">Kirim ke KUA</button>';
+const E=n=>f.elements[n];
+const isi=(s,list)=>{s.innerHTML='<option value="">- pilih -</option>'+list.map(([k,n])=>'<option data-k="'+k+'">'+n+'</option>').join("")};
+f.querySelectorAll("[data-w]").forEach(s=>{const g=s.dataset.w.split(","),i=g.indexOf(s.name);isi(s,i?[]:W[""])});
+function atur(){
+ f.querySelectorAll("[data-ada]").forEach(d=>{const s=d.dataset.ada,off=s&&["MENINGGAL","TIDAK DIKETAHUI"].includes(E("meninggal_"+s).value);d.hidden=!!off;d.querySelectorAll("input,select").forEach(e=>e.disabled=!!off)});
+ const luar=E("nikahdi").value=="DI LUAR KUA";$("luar").hidden=!luar;$("luar").querySelectorAll("input").forEach(e=>e.disabled=!luar);
+ E("no_dispensasi").required=false;
+ for(const s of ["suami","istri"])E("pekerjaan_lainnya_"+s).required=/LAINNYA/.test(E("pekerjaan_"+s).value)}
+f.onchange=ev=>{const s=ev.target;if(s.dataset.w){const g=s.dataset.w.split(","),i=g.indexOf(s.name),k=s.selectedOptions[0]?.dataset.k;g.slice(i+1).forEach((n,j)=>isi(E(n),!j&&k?W[k]||[]:[]));if(s.name=="id_kecamatan")E("id_kua").value=s.value?"KUA "+s.value:""}atur()};
+atur();
+const ambilForm=()=>Object.fromEntries([...new FormData(f)].filter(x=>x[1]));
+const api=async o=>{const r=await(await fetch(API,{method:"POST",body:JSON.stringify(o)})).json();if(!r.ok)throw Error(r.pesan);return r};
+const ID=crypto.randomUUID();
+const coba=fn=>async ev=>{ev.preventDefault();const b=ev.target.closest("button")||$("kirim");b.disabled=true;try{await fn()}catch(e){alert("Gagal: "+e.message)}b.disabled=false};
+f.onsubmit=coba(async()=>{for(const e of f.querySelectorAll('[name^="nik_"]:enabled'))if(!/^\d{16}$/.test(e.value))return alert("Setiap NIK harus 16 angka");await api({aksi:"kirimNikah",id:ID,isi:ambilForm()});alert("Data terkirim ke KUA")});
+f.addEventListener("invalid",e=>e.target.closest("details").open=true,true);
+if(ADMIN){$("adm").hidden=false;$("kirim").hidden=true;let D=[];const s=()=>$("sandi").value,pilih=()=>D[$("list").value];
+ $("muat").onclick=coba(async()=>{D=(await api({aksi:"daftarNikah",sandi:s()})).data;$("list").innerHTML='<option value="">- pilih pendaftar ('+D.length+') -</option>';D.forEach((d,i)=>$("list").add(new Option(d.waktu+" "+d.nama,i)))});
+ $("list").onchange=()=>{const d=pilih();if(!d)return;f.reset();for(const e of [...f.elements]){const v=d.isi[e.name];if(!e.name)continue;if(v){e.value=v;f.onchange({target:e})}}atur()};
+ $("titip").onclick=coba(async()=>{if(!pilih())return alert("Pilih pendaftar dulu");await api({aksi:"titipNikah",sandi:s(),isi:ambilForm()});alert("Terkirim. Buka pop-up di SIMKAH dalam 2 menit.")});
+ $("hapus").onclick=coba(async()=>{if(pilih()&&confirm("Hapus data ini?")){await api({aksi:"hapusNikah",sandi:s(),id:pilih().id});$("muat").click()}});
+ $("skrip").onclick=()=>navigator.clipboard.writeText('javascript:(()=>{const s=document.createElement("script");s.src="https://kuawuluhan.github.io/nikah/pengisi-daftar.js?v="+Date.now();s.onerror=()=>alert("Skrip gagal dimuat");document.body.append(s)})()').then(()=>alert("Skrip tersalin"));}
+</script><script src="scan-n1.js"></script></body></html>
