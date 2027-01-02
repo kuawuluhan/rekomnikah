@@ -6,6 +6,7 @@ input,select,button{box-sizing:border-box;width:100%;padding:10px;border:1px sol
 <form id="f"></form></main><script src="wilayah.js"></script><script>
 const API="https://script.google.com/macros/s/AKfycbxEwSlyzsc91YAWxG2tKWlKmp0SP_nT31wrn3Oh-7UfXiHu66FfmgpCbpEobkNfyq3t/exec",JOB=["BELUM/TIDAK BEKERJA", "KARYAWAN SWASTA", "PELAJAR/MAHASISWA", "PEGAWAI NEGERI SIPIL (PNS)", "TENTARA NASIONAL INDONESIA (TNI)", "WIRASWASTA", "PETANI/PEKEBUN", "MENGURUS RUMAH TANGGA", "PEKERJAAN LAINNYA", "DOSEN", "PILOT", "PENGACARA", "NOTARIS", "ARSITEK", "AKUNTAN", "DOKTER", "KARYAWAN BUMN", "GURU", "PERDAGANGAN", "SOPIR", "PEDAGANG", "PERANGKAT DESA", "NELAYAN/PERIKANAN", "PETERNAK", "KARYAWAN BUMD", "KARYAWAN HONORER", "BURUH HARIAN LEPAS", "BURUH TANI/PERKEBUNAN", "BURUH NELAYAN/PERIKANAN", "BURUH PETERNAKAN", "PEMBANTU RUMAH TANGGA", "KEPOLISIAN RI (POLRI)", "PENSIUNAN", "IMAM MASJID", "USTADZ/MUBALIGH", "PRESIDEN", "WAKIL PRESIDEN", "ANGGOTA KABINET KEMENTRIAN", "ANGGOTA DPRD PROP.", "ANGGOTA DPRD KAB./KOTA", "ANGGOTA LEMBAGA TINGGI LAINNYA", "ARTIS", "ATLIT", "CHEFF", "MANAJER", "TENAGA TATA USAHA", "OPERATOR", "PEKERJA PENGOLAHAN KERAJINAN", "TEKNISI", "ASISTEN AHLI", "ANGGOTA DPD RI", "ANGGOTA BPK", "ANGGOTA MAHKAMAH KONSTITUSI", "DUTA BESAR", "GUBERNUR", "WAKIL GUBERNUR", "BUPATI", "WAKIL BUPATI", "WALIKOTA", "WAKIL WALIKOTA", "KONSULTAN", "PERAWAT", "APOTEKER", "PSIKIATER / PSIKOLOG", "PENYIAR RADIO", "PENYIAR TELEVISI", "PELAUT", "PENELITI", "PIALANG", "PARANORMAL", "KEPALA DESA", "BIARAWAN / BIARAWATI", "BIDAN", "INDUSTRI", "PENATA RAMBUT", "MEKANIK", "PENATA RIAS", "TUKANG GIGI", "TUKANG JAHIT", "TUKANG LAS / PANDAI BESI", "TUKANG SOL SEPATU", "TUKANG KAYU", "TUKANG BATU", "TUKANG LISTRIK", "TUKANG CUKUR", "TRANSPORTASI", "KONSTRUKSI", "PENATA BUSANA", "SENIMAN", "TABIB", "PARAJI", "PERANCANG BUSANA", "PENTERJEMAH", "PENDETA", "PASTOR", "WARTAWAN", "JURU MASAK", "PROMOTOR ACARA", "ANGGOTA DPR RI"],$=i=>document.getElementById(i),f=$("f"),ADMIN=location.hash=="#admin";
 const EDU=["TIDAK/BLM SEKOLAH","BELUM TAMAT SD/SEDERAJAT","TAMAT SD/SEDERAJAT","SLTP/SEDERAJAT","SLTA/SEDERAJAT","DIPLOMA I/II","AKADEMI/DIPLOMA III/SARJANA MUDA","DIPLOMA IV/STRATA I","STRATA-II","STRATA-III"];
+const DESA_WULUHAN=["LOJEJER","AMPEL","TAMANSARI","DUKUHDEMPOK","GLUNDENGAN","TANJUNGREJO","KESILIR"];
 const opt=a=>'<option value="">- pilih -</option>'+a.map(x=>'<option>'+x+'</option>').join("");
 const F=(n,l,t="text",o)=>'<label>'+l+(o?'<select name="'+n+'" required>'+opt(o)+'</select>':'<input name="'+n+'" type="'+t+'" required>')+'</label>';
 const wil=(names,labels)=>names.map((n,i)=>'<label>'+labels[i]+'<select name="'+n+'" data-w="'+names.join()+'" required></select></label>').join("");
@@ -15,7 +16,7 @@ function orang(s,judul,ortu){let h="";
  h+=F("nama_"+s,"Nama")+'<div data-ada="'+(ortu?s:"")+'">'+F("nik_"+s,"NIK")+F("tempat_lahir_"+s,"Tempat Lahir")+F("tgl_lahir_"+s,"Tanggal Lahir","date")+(ortu?'<label><input type="checkbox" data-sama="'+s+'" style="width:auto"> Alamat sama dengan calon '+s.replace(/^(ayah|ibu)/,"")+'</label>':"")+wil(["provinsi","kabupaten","kecamatan","kelurahan"].map(x=>"id_"+x+"_"+s),L)+F("rt_"+s,"RT")+F("rw_"+s,"RW")+F("alamat_"+s,"Alamat (jalan/dusun, no. rumah)")+F("agama_"+s,"Agama","",["ISLAM"])+F("pekerjaan_"+s,"Pekerjaan","",JOB);
  if(!ortu)h+=F("pekerjaan_lainnya_"+s,"Jika Pekerjaan Lainnya")+F("status_"+s,"Status","",["BELUM KAWIN","KAWIN","CERAI HIDUP","CERAI MATI"])+F("pendidikan_"+s,"Pendidikan","",EDU)+F("no_"+s,"No HP","tel")+F("email_"+s,"Email","email");
  return '<details><summary>'+judul+'</summary>'+h+'</div></details>'}
-f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+wil(["id_provinsi","id_kabkota","id_kecamatan"],L)+F("id_kua","KUA")+F("nikahdi","Nikah Di","",["DI KUA","DI LUAR KUA"])+F("tgl_akad","Tanggal Akad","date")+F("jamakad","Jam Akad","",Array.from({length:40},(_,i)=>String(1+(i>>1)).padStart(2,"0")+(i%2?":30":":00")))+F("no_dispensasi","No. Surat Dispensasi Kecamatan (jika ada)")+'<div id="luar">'+F("id_desa","Desa lokasi akad")+F("lokasi_akad","Alamat Lokasi Akad")+'</div></details>'
+f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+wil(["id_provinsi","id_kabkota","id_kecamatan"],L)+F("id_kua","KUA")+F("nikahdi","Nikah Di","",["DI KUA","DI LUAR KUA"])+F("tgl_akad","Tanggal Akad","date")+F("jamakad","Jam Akad","",Array.from({length:40},(_,i)=>String(1+(i>>1)).padStart(2,"0")+(i%2?":30":":00")))+F("no_dispensasi","No. Surat Dispensasi Kecamatan (jika ada)")+'<div id="luar">'+F("id_desa","Desa lokasi akad","",DESA_WULUHAN)+F("lokasi_akad","Alamat Lokasi Akad")+'</div></details>'
 +orang("suami","Calon Suami")+orang("ayahsuami","Ayah Suami",1)+orang("ibusuami","Ibu Suami",1)+orang("istri","Calon Istri")+orang("ayahistri","Ayah Istri",1)+orang("ibuistri","Ibu Istri",1)+'<button id="kirim">Kirim ke KUA</button>';
 const EMAIL="kua.wuluhan@gmail.com";
 // bawaan: pendidikan SLTA, email KUA, No HP boleh kosong
@@ -24,15 +25,37 @@ const E=n=>f.elements[n];
 const isi=(s,list)=>{s.innerHTML='<option value="">- pilih -</option>'+list.map(([k,n])=>'<option data-k="'+k+'">'+n+'</option>').join("")};
 f.querySelectorAll("[data-w]").forEach(s=>{const g=s.dataset.w.split(","),i=g.indexOf(s.name);isi(s,i?[]:W[""])});
 const ALM=["id_provinsi","id_kabupaten","id_kecamatan","id_kelurahan","rt","rw","alamat"],anak=s=>s.replace(/^(ayah|ibu)/,"");
+function syncLokasiAkad(s){
+ const nm=s?s.name:"";
+ if(nm=="id_desa"||nm=="lokasi_akad")return;
+ const di=E("nikahdi").value,dIstri=(E("id_kelurahan_istri").value||"").trim().toUpperCase();
+ const kec=(E("id_kecamatan_istri").value||"WULUHAN").trim().toUpperCase().replace(/^KEC\.?\s*/,"");
+ const kab=(E("id_kabupaten_istri").value||"JEMBER").trim().toUpperCase().replace(/^(KAB\.?|KABUPATEN)\s*/,"");
+ if(dIstri&&DESA_WULUHAN.includes(dIstri)&&(nm=="id_kelurahan_istri"||!E("id_desa").value))E("id_desa").value=dIstri;
+ if(di=="DI KUA")E("lokasi_akad").value="BALAI NIKAH KUA WULUHAN";
+ else if(di=="DI LUAR KUA"){
+  const alm=(E("alamat_istri").value||"").trim().toUpperCase();
+  const rt=(E("rt_istri").value||"").trim(),rw=(E("rw_istri").value||"").trim();
+  const desa=dIstri||E("id_desa").value;
+  const bag=[];
+  const jalan=[alm,rt||rw?"RT "+rt.padStart(3,"0")+"/RW "+rw.padStart(3,"0"):""].filter(Boolean).join(" ");
+  if(jalan)bag.push(jalan);
+  if(desa)bag.push("DESA "+desa);
+  if(kec)bag.push("KEC. "+kec);
+  if(kab)bag.push("KAB. "+kab);
+  E("lokasi_akad").value=bag.join(", ");
+ }
+}
 function samakan(){f.querySelectorAll("[data-sama]").forEach(c=>{const s=c.dataset.sama;for(const x of ALM){const t=E(x+"_"+s),a=E(x+"_"+anak(s));if(c.checked&&!t.disabled){if(t.tagName=="SELECT")t.innerHTML=a.innerHTML;t.value=a.value;t.style.background=""}t.readOnly=c.checked;t.tabIndex=c.checked?-1:0;t.style.pointerEvents=c.checked?"none":"";t.style.opacity=c.checked?.6:""}})}
 function cekSama(){f.querySelectorAll("[data-sama]").forEach(c=>{const s=c.dataset.sama;c.checked=!!E("id_provinsi_"+anak(s)).value&&ALM.every(x=>E(x+"_"+s).value==E(x+"_"+anak(s)).value)});samakan()}
 function atur(){
  f.querySelectorAll("[data-ada]").forEach(d=>{const s=d.dataset.ada,off=s&&["MENINGGAL","TIDAK DIKETAHUI"].includes(E("meninggal_"+s).value);d.hidden=!!off;d.querySelectorAll("input,select").forEach(e=>e.disabled=!!off)});
- const luar=E("nikahdi").value=="DI LUAR KUA";$("luar").hidden=!luar;$("luar").querySelectorAll("input").forEach(e=>e.disabled=!luar);
+ $("luar").hidden=false;$("luar").querySelectorAll("input,select").forEach(e=>e.disabled=false);
  E("no_dispensasi").required=false;
  for(const s of ["suami","istri"])E("pekerjaan_lainnya_"+s).required=/LAINNYA/.test(E("pekerjaan_"+s).value);samakan()}
-f.onchange=ev=>{const s=ev.target;if(s.dataset.w){const g=s.dataset.w.split(","),i=g.indexOf(s.name),k=s.selectedOptions[0]?.dataset.k;g.slice(i+1).forEach((n,j)=>isi(E(n),!j&&k?W[k]||[]:[]));if(s.name=="id_kecamatan")E("id_kua").value=s.value?"KUA "+s.value:""}atur()};
-atur();
+f.onchange=ev=>{const s=ev.target;if(s.dataset.w){const g=s.dataset.w.split(","),i=g.indexOf(s.name),k=s.selectedOptions[0]?.dataset.k;g.slice(i+1).forEach((n,j)=>isi(E(n),!j&&k?W[k]||[]:[]));if(s.name=="id_kecamatan")E("id_kua").value=s.value?"KUA "+s.value:""}atur();syncLokasiAkad(s)};
+f.addEventListener("input",ev=>{if(["alamat_istri","rt_istri","rw_istri"].includes(ev.target.name)&&E("nikahdi").value=="DI LUAR KUA")syncLokasiAkad(ev.target)});
+atur();syncLokasiAkad();
 const ambilForm=()=>{const d=Object.fromEntries([...new FormData(f)].filter(x=>x[1]));for(const s of ["suami","istri"])d["email_"+s]||=EMAIL;return d};
 const api=async o=>{const r=await(await fetch(API,{method:"POST",body:JSON.stringify(o)})).json();if(!r.ok)throw Error(r.pesan);return r};
 const ID=crypto.randomUUID();
@@ -52,4 +75,4 @@ if(ADMIN){$("adm").hidden=false;$("kirim").hidden=true;let D=[];const s=()=>$("s
  $("titip").onclick=coba(async()=>{if(!pilih())return alert("Pilih pendaftar dulu");await api({aksi:"titipNikah",sandi:s(),isi:ambilForm()});alert("Terkirim. Buka pop-up di SIMKAH dalam 2 menit.")});
  $("hapus").onclick=coba(async()=>{if(pilih()&&confirm("Hapus data ini?")){await api({aksi:"hapusNikah",sandi:s(),id:pilih().id});$("muat").click()}});
  $("skrip").onclick=()=>navigator.clipboard.writeText('javascript:(()=>{const s=document.createElement("script");s.src="https://kuawuluhan.github.io/nikah/pengisi-daftar.js?v="+Date.now();s.onerror=()=>alert("Skrip gagal dimuat");document.body.append(s)})()').then(()=>alert("Skrip tersalin"));}
-</script><script src="scan-n1.js"></script></body></html>
+</script><script src="scan-n1.js?v=2"></script></body></html>
