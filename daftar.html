@@ -17,6 +17,9 @@ function orang(s,judul,ortu){let h="";
  return '<details><summary>'+judul+'</summary>'+h+'</div></details>'}
 f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+wil(["id_provinsi","id_kabkota","id_kecamatan"],L)+F("id_kua","KUA")+F("nikahdi","Nikah Di","",["DI KUA","DI LUAR KUA"])+F("tgl_akad","Tanggal Akad","date")+F("jamakad","Jam Akad","",Array.from({length:40},(_,i)=>String(1+(i>>1)).padStart(2,"0")+(i%2?":30":":00")))+F("no_dispensasi","No. Surat Dispensasi Kecamatan (jika ada)")+'<div id="luar">'+F("id_desa","Desa lokasi akad")+F("lokasi_akad","Alamat Lokasi Akad")+'</div></details>'
 +orang("suami","Calon Suami")+orang("ayahsuami","Ayah Suami",1)+orang("ibusuami","Ibu Suami",1)+orang("istri","Calon Istri")+orang("ayahistri","Ayah Istri",1)+orang("ibuistri","Ibu Istri",1)+'<button id="kirim">Kirim ke KUA</button>';
+const EMAIL="kua.wuluhan@gmail.com";
+// bawaan: pendidikan SLTA, email KUA, No HP boleh kosong
+for(const s of ["suami","istri"]){f.elements["no_"+s].required=false;const m=f.elements["email_"+s];m.required=false;m.defaultValue=EMAIL;const o=[...f.elements["pendidikan_"+s].options].find(o=>o.value==EDU[4]);o.defaultSelected=o.selected=true}
 const E=n=>f.elements[n];
 const isi=(s,list)=>{s.innerHTML='<option value="">- pilih -</option>'+list.map(([k,n])=>'<option data-k="'+k+'">'+n+'</option>').join("")};
 f.querySelectorAll("[data-w]").forEach(s=>{const g=s.dataset.w.split(","),i=g.indexOf(s.name);isi(s,i?[]:W[""])});
@@ -30,7 +33,7 @@ function atur(){
  for(const s of ["suami","istri"])E("pekerjaan_lainnya_"+s).required=/LAINNYA/.test(E("pekerjaan_"+s).value);samakan()}
 f.onchange=ev=>{const s=ev.target;if(s.dataset.w){const g=s.dataset.w.split(","),i=g.indexOf(s.name),k=s.selectedOptions[0]?.dataset.k;g.slice(i+1).forEach((n,j)=>isi(E(n),!j&&k?W[k]||[]:[]));if(s.name=="id_kecamatan")E("id_kua").value=s.value?"KUA "+s.value:""}atur()};
 atur();
-const ambilForm=()=>Object.fromEntries([...new FormData(f)].filter(x=>x[1]));
+const ambilForm=()=>{const d=Object.fromEntries([...new FormData(f)].filter(x=>x[1]));for(const s of ["suami","istri"])d["email_"+s]||=EMAIL;return d};
 const api=async o=>{const r=await(await fetch(API,{method:"POST",body:JSON.stringify(o)})).json();if(!r.ok)throw Error(r.pesan);return r};
 const ID=crypto.randomUUID();
 const coba=fn=>async ev=>{ev.preventDefault();const b=ev.target.closest("button")||$("kirim");b.disabled=true;try{await fn()}catch(e){alert("Gagal: "+e.message)}b.disabled=false};
