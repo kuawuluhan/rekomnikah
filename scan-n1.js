@@ -20,8 +20,8 @@ function baca(teks){const P=[{},{},{}];let n=0,tunggu="";
 const cocok=(code,t)=>(W[code]||[]).filter(([,n])=>t.includes(huruf(n.replace(/^(KAB\.|KABUPATEN|KOTA)\s*/,"")))).sort((a,b)=>b[1].length-a[1].length)[0];
 function wilayah(t){const prov=W[""].find(x=>x[0]=="35"),kab=cocok("35",t),kec=kab&&cocok(kab[0],t),des=kec&&cocok(kec[0],t);return des&&[prov[1],kab[1],kec[1],des[1]]}
 function alamat(s=""){const r={},m=/(?:r\s*t\W*(?:r\s*w\W*)?)?(\d{1,3})\s*(?:\/|\W*r\s*w\W*)\s*(\d{1,3})/i.exec(s);
- if(!m){r.jalan=s;return r}
- r.rt=m[1].padStart(3,"0");r.rw=m[2].padStart(3,"0");r.jalan=s.slice(0,m.index).replace(/r\s*t\s*\/\s*r\s*w/i,"").replace(/[\s,.\-]+$/,"").trim();
+ if(!m){r.jalan=s.replace(/\bdsn\.?\s*/gi,"DUSUN ").replace(/[\s,.\-]+$/,"").trim().toUpperCase();return r}
+ r.rt=m[1].padStart(3,"0");r.rw=m[2].padStart(3,"0");r.jalan=s.slice(0,m.index).replace(/r\s*t\s*\/\s*r\s*w/i,"").replace(/\bdsn\.?\s*/gi,"DUSUN ").replace(/[\s,.\-]+$/,"").trim().toUpperCase();
  r.wil=wilayah(huruf(s.slice(m.index+m[0].length)));return r}
 function kerja(v){const h=huruf(v);if(!h)return"";return JOB.find(j=>huruf(j)==h)||JOB.find(j=>huruf(j).startsWith(h))||""}
 const didik=v=>{const t=String(v||"").toUpperCase().replace(/ISLAM/,""),M=[[/S-?3|STRATA.?III/,9],[/S-?2|STRATA.?II/,8],[/S-?1|D-?(4|IV)|SARJANA$/,7],[/D-?(3|III)/,6],[/D-?(1|2|I\b|II\b)/,5],[/SLTA|SMA|SMK|\bMA\b/,4],[/SLTP|SMP|MTS/,3],[/\bSD|\bMI\b/,2]],h=M.find(x=>x[0].test(t));return h?EDU[h[1]]:""};
