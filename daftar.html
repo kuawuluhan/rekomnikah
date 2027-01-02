@@ -12,7 +12,7 @@ const wil=(names,labels)=>names.map((n,i)=>'<label>'+labels[i]+'<select name="'+
 const L=["Provinsi","Kabupaten/Kota","Kecamatan","Kelurahan/Desa"];
 function orang(s,judul,ortu){let h="";
  if(ortu)h+=F("meninggal_"+s,"Status Keberadaan","",["ADA","TIDAK DIKETAHUI","MENINGGAL"]);
- h+=F("nama_"+s,"Nama")+'<div data-ada="'+(ortu?s:"")+'">'+F("nik_"+s,"NIK")+F("tempat_lahir_"+s,"Tempat Lahir")+F("tgl_lahir_"+s,"Tanggal Lahir","date")+wil(["provinsi","kabupaten","kecamatan","kelurahan"].map(x=>"id_"+x+"_"+s),L)+F("rt_"+s,"RT")+F("rw_"+s,"RW")+F("alamat_"+s,"Alamat (jalan/dusun, no. rumah)")+F("agama_"+s,"Agama","",["ISLAM"])+F("pekerjaan_"+s,"Pekerjaan","",JOB);
+ h+=F("nama_"+s,"Nama")+'<div data-ada="'+(ortu?s:"")+'">'+F("nik_"+s,"NIK")+F("tempat_lahir_"+s,"Tempat Lahir")+F("tgl_lahir_"+s,"Tanggal Lahir","date")+(ortu?'<label><input type="checkbox" data-sama="'+s+'" style="width:auto"> Alamat sama dengan calon '+s.replace(/^(ayah|ibu)/,"")+'</label>':"")+wil(["provinsi","kabupaten","kecamatan","kelurahan"].map(x=>"id_"+x+"_"+s),L)+F("rt_"+s,"RT")+F("rw_"+s,"RW")+F("alamat_"+s,"Alamat (jalan/dusun, no. rumah)")+F("agama_"+s,"Agama","",["ISLAM"])+F("pekerjaan_"+s,"Pekerjaan","",JOB);
  if(!ortu)h+=F("pekerjaan_lainnya_"+s,"Jika Pekerjaan Lainnya")+F("status_"+s,"Status","",["BELUM KAWIN","KAWIN","CERAI HIDUP","CERAI MATI"])+F("pendidikan_"+s,"Pendidikan","",EDU)+F("no_"+s,"No HP","tel")+F("email_"+s,"Email","email");
  return '<details><summary>'+judul+'</summary>'+h+'</div></details>'}
 f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+wil(["id_provinsi","id_kabkota","id_kecamatan"],L)+F("id_kua","KUA")+F("nikahdi","Nikah Di","",["DI KUA","DI LUAR KUA"])+F("tgl_akad","Tanggal Akad","date")+F("jamakad","Jam Akad","",Array.from({length:40},(_,i)=>String(1+(i>>1)).padStart(2,"0")+(i%2?":30":":00")))+F("no_dispensasi","No. Surat Dispensasi Kecamatan (jika ada)")+'<div id="luar">'+F("id_desa","Desa lokasi akad")+F("lokasi_akad","Alamat Lokasi Akad")+'</div></details>'
@@ -20,11 +20,14 @@ f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+wil(["id_pro
 const E=n=>f.elements[n];
 const isi=(s,list)=>{s.innerHTML='<option value="">- pilih -</option>'+list.map(([k,n])=>'<option data-k="'+k+'">'+n+'</option>').join("")};
 f.querySelectorAll("[data-w]").forEach(s=>{const g=s.dataset.w.split(","),i=g.indexOf(s.name);isi(s,i?[]:W[""])});
+const ALM=["id_provinsi","id_kabupaten","id_kecamatan","id_kelurahan","rt","rw","alamat"],anak=s=>s.replace(/^(ayah|ibu)/,"");
+function samakan(){f.querySelectorAll("[data-sama]").forEach(c=>{const s=c.dataset.sama;for(const x of ALM){const t=E(x+"_"+s),a=E(x+"_"+anak(s));if(c.checked&&!t.disabled){if(t.tagName=="SELECT")t.innerHTML=a.innerHTML;t.value=a.value;t.style.background=""}t.readOnly=c.checked;t.tabIndex=c.checked?-1:0;t.style.pointerEvents=c.checked?"none":"";t.style.opacity=c.checked?.6:""}})}
+function cekSama(){f.querySelectorAll("[data-sama]").forEach(c=>{const s=c.dataset.sama;c.checked=!!E("id_provinsi_"+anak(s)).value&&ALM.every(x=>E(x+"_"+s).value==E(x+"_"+anak(s)).value)});samakan()}
 function atur(){
  f.querySelectorAll("[data-ada]").forEach(d=>{const s=d.dataset.ada,off=s&&["MENINGGAL","TIDAK DIKETAHUI"].includes(E("meninggal_"+s).value);d.hidden=!!off;d.querySelectorAll("input,select").forEach(e=>e.disabled=!!off)});
  const luar=E("nikahdi").value=="DI LUAR KUA";$("luar").hidden=!luar;$("luar").querySelectorAll("input").forEach(e=>e.disabled=!luar);
  E("no_dispensasi").required=false;
- for(const s of ["suami","istri"])E("pekerjaan_lainnya_"+s).required=/LAINNYA/.test(E("pekerjaan_"+s).value)}
+ for(const s of ["suami","istri"])E("pekerjaan_lainnya_"+s).required=/LAINNYA/.test(E("pekerjaan_"+s).value);samakan()}
 f.onchange=ev=>{const s=ev.target;if(s.dataset.w){const g=s.dataset.w.split(","),i=g.indexOf(s.name),k=s.selectedOptions[0]?.dataset.k;g.slice(i+1).forEach((n,j)=>isi(E(n),!j&&k?W[k]||[]:[]));if(s.name=="id_kecamatan")E("id_kua").value=s.value?"KUA "+s.value:""}atur()};
 atur();
 const ambilForm=()=>Object.fromEntries([...new FormData(f)].filter(x=>x[1]));
@@ -35,14 +38,14 @@ f.onsubmit=coba(async()=>{for(const e of f.querySelectorAll('[name^="nik_"]:enab
 f.addEventListener("invalid",e=>e.target.closest("details").open=true,true);
 // simpan isian sementara di HP pendaftar (24 jam), tidak untuk admin
 if(!ADMIN){const K="daftarNikah";let lalu="{}";
- try{const s=JSON.parse(localStorage.getItem(K));if(s&&Date.now()-s.t<864e5){for(const e of [...f.elements]){const v=s.isi[e.name];if(e.name&&v){e.value=v;f.onchange({target:e})}}lalu=JSON.stringify(s.isi)}else localStorage.removeItem(K)}catch(x){}
+ try{const s=JSON.parse(localStorage.getItem(K));if(s&&Date.now()-s.t<864e5){for(const e of [...f.elements]){const v=s.isi[e.name];if(e.name&&v){e.value=v;f.onchange({target:e})}}lalu=JSON.stringify(s.isi);cekSama()}else localStorage.removeItem(K)}catch(x){}
  const simpan=()=>{const isi=ambilForm(),j=JSON.stringify(isi);if(j==lalu)return;lalu=j;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),isi}))}catch(x){}};
  const jam=setInterval(simpan,1000);addEventListener("pagehide",simpan);document.addEventListener("visibilitychange",simpan);
  const hapus=document.createElement("button");hapus.type="button";hapus.textContent="Kosongkan isian";hapus.style.background="#b3261e";f.after(hapus);
  hapus.onclick=()=>{if(!confirm("Hapus semua isian di HP ini?"))return;clearInterval(jam);removeEventListener("pagehide",simpan);document.removeEventListener("visibilitychange",simpan);localStorage.removeItem(K);location.reload()}}
 if(ADMIN){$("adm").hidden=false;$("kirim").hidden=true;let D=[];const s=()=>$("sandi").value,pilih=()=>D[$("list").value];
  $("muat").onclick=coba(async()=>{D=(await api({aksi:"daftarNikah",sandi:s()})).data;$("list").innerHTML='<option value="">- pilih pendaftar ('+D.length+') -</option>';D.forEach((d,i)=>$("list").add(new Option(d.waktu+" "+d.nama,i)))});
- $("list").onchange=()=>{const d=pilih();if(!d)return;f.reset();for(const e of [...f.elements]){const v=d.isi[e.name];if(!e.name)continue;if(v){e.value=v;f.onchange({target:e})}}atur()};
+ $("list").onchange=()=>{const d=pilih();if(!d)return;f.reset();for(const e of [...f.elements]){const v=d.isi[e.name];if(!e.name)continue;if(v){e.value=v;f.onchange({target:e})}}atur();cekSama()};
  $("titip").onclick=coba(async()=>{if(!pilih())return alert("Pilih pendaftar dulu");await api({aksi:"titipNikah",sandi:s(),isi:ambilForm()});alert("Terkirim. Buka pop-up di SIMKAH dalam 2 menit.")});
  $("hapus").onclick=coba(async()=>{if(pilih()&&confirm("Hapus data ini?")){await api({aksi:"hapusNikah",sandi:s(),id:pilih().id});$("muat").click()}});
  $("skrip").onclick=()=>navigator.clipboard.writeText('javascript:(()=>{const s=document.createElement("script");s.src="https://kuawuluhan.github.io/nikah/pengisi-daftar.js?v="+Date.now();s.onerror=()=>alert("Skrip gagal dimuat");document.body.append(s)})()').then(()=>alert("Skrip tersalin"));}

@@ -30,6 +30,7 @@ const kuning=(e,y)=>{if(e)e.style.background=y?"#fff3a0":""};
 function set(n,v,ragu){const e=E(n);if(!e||e.disabled)return;e.value=v||"";if(v)f.onchange({target:e});kuning(e,ragu||e.required&&!e.value)}
 function isiN1(teks,jk){const P=baca(teks),S=[jk,"ayah"+jk,"ibu"+jk],A=P.map(p=>alamat(p.alamat));
  if(!P[0].nama&&!P[0].nik)return alert("N1 tidak terbaca. Foto ulang: tegak lurus, terang, satu halaman penuh.");
+ f.querySelectorAll("[data-sama]").forEach(c=>{if(anak(c.dataset.sama)==jk)c.checked=false});samakan();
  P.forEach((p,i)=>{const s=S[i],a=A[i],alm=/\(\s*alm|\balmh?\b/i.test(p.nama||"");let salin=false;
   for(const e of [...f.elements])if(e.name.endsWith("_"+s)&&(i||!e.name.includes("ayah")&&!e.name.includes("ibu"))){e.value="";kuning(e)}
   atur();
@@ -42,7 +43,7 @@ function isiN1(teks,jk){const P=baca(teks),S=[jk,"ayah"+jk,"ibu"+jk],A=P.map(p=>
   ["provinsi","kabupaten","kecamatan","kelurahan"].forEach((x,j)=>set("id_"+x+"_"+s,a.wil?.[j],salin));
   set("rt_"+s,a.rt);set("rw_"+s,a.rw);set("alamat_"+s,a.jalan,!a.rt);set("agama_"+s,"ISLAM");set("pekerjaan_"+s,kerja(p.kerja));
   if(!i){set("pendidikan_"+s,didik(p.didik));set("status_"+s,status(p.status||""))}});
- atur();f.querySelectorAll("details").forEach(d=>d.open=true);alert("Selesai dibaca. Periksa SEMUA isian, terutama yang berwarna kuning.")}
+ atur();cekSama();f.querySelectorAll("details").forEach(d=>d.open=true);alert("Selesai dibaca. Periksa SEMUA isian, terutama yang berwarna kuning.")}
 f.addEventListener("input",e=>kuning(e.target));
 // susun kotak teks menjadi baris, sekaligus meluruskan foto yang miring
 function baris(res){const it=[];(function jalan(a){if(!a)return;if(Array.isArray(a))return a.forEach(jalan);if(typeof a!="object")return;const b=a.box||a.bbox;if(typeof a.text=="string"&&b)return it.push({t:a.text,x:b.x,y:b.y+b.height/2,h:b.height,w:b.width});jalan(a.lines||a.items||a.results)})(res);
