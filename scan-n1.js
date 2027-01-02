@@ -65,22 +65,6 @@ async function vision(c){
  return r.kata
 }
 const box=document.createElement("div");box.innerHTML="<small>Foto N1 dibaca via Google AI Studio (cadangan: PaddleOCR).</small> ";
-function ambilKey(paksa){let k=paksa?"":(localStorage.getItem(AI_KEY)||"").trim();if(!k){k=(prompt("Masukkan API Key Google AI Studio (AIzaSy...):")||"").trim();if(!k)throw Error("API Key Google AI Studio belum diisi");localStorage.setItem(AI_KEY,k)}return k}
-async function vision(c){
- const key=ambilKey(false);
- const prompt="Baca formulir N1 ini secara akurat baris per baris dalam Bahasa Indonesia. Pertahankan label (Nama, NIK, Tempat/Tanggal Lahir, Pendidikan, Pekerjaan, Alamat, RT/RW, Desa/Kec/Kab) dan penanda (Alm) jika ada. Kembalikan hanya teks mentah tanpa penjelasan.";
- const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(AI_MODEL)+":generateContent?key="+encodeURIComponent(key),{
-  method:"POST",headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]}}]}]})
- });
- const data=await res.json();
- if(!res.ok)throw Error(data?.error?.message||"HTTP "+res.status);
- const text=(data?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("\n").trim();
- if(!text)throw Error("Hasil Google AI Studio kosong");
- return {text}
-}
-const box=document.createElement("div");box.innerHTML="<small>Foto N1 dibaca via Google AI Studio (cadangan: PaddleOCR).</small> ";
-const resetKey=document.createElement("button");resetKey.type="button";resetKey.textContent="Ganti API Key";resetKey.onclick=()=>{try{ambilKey(true);alert("API Key AI Studio diperbarui.")}catch(e){alert(e.message)}};box.append(resetKey);
 for(const [jk,j] of [["suami","Suami"],["istri","Istri"]]){const b=document.createElement("button"),i=document.createElement("input");b.type="button";b.textContent="📷 Scan N1 "+j;i.type="file";i.accept="image/*";i.hidden=true;b.onclick=()=>i.click();
  i.onchange=async()=>{const file=i.files[0];if(!file)return;i.value="";b.disabled=true;b.textContent="Membaca N1...";
   try{const img=await createImageBitmap(file),k=Math.min(1,2200/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);let hasil;try{hasil=await vision(c)}catch(e){alert("Google AI Studio gagal: "+e.message+". Memakai pembaca cadangan.");hasil=await(await ocr()).recognize(c)}const teks=baris(hasil);lihat.value=teks;tombol.hidden=false;isiN1(teks,jk)}
