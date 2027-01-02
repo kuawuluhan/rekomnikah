@@ -33,6 +33,13 @@ const ID=crypto.randomUUID();
 const coba=fn=>async ev=>{ev.preventDefault();const b=ev.target.closest("button")||$("kirim");b.disabled=true;try{await fn()}catch(e){alert("Gagal: "+e.message)}b.disabled=false};
 f.onsubmit=coba(async()=>{for(const e of f.querySelectorAll('[name^="nik_"]:enabled'))if(!/^\d{16}$/.test(e.value))return alert("Setiap NIK harus 16 angka");await api({aksi:"kirimNikah",id:ID,isi:ambilForm()});alert("Data terkirim ke KUA")});
 f.addEventListener("invalid",e=>e.target.closest("details").open=true,true);
+// simpan isian sementara di HP pendaftar (24 jam), tidak untuk admin
+if(!ADMIN){const K="daftarNikah";let lalu="{}";
+ try{const s=JSON.parse(localStorage.getItem(K));if(s&&Date.now()-s.t<864e5){for(const e of [...f.elements]){const v=s.isi[e.name];if(e.name&&v){e.value=v;f.onchange({target:e})}}lalu=JSON.stringify(s.isi)}else localStorage.removeItem(K)}catch(x){}
+ const simpan=()=>{const isi=ambilForm(),j=JSON.stringify(isi);if(j==lalu)return;lalu=j;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),isi}))}catch(x){}};
+ const jam=setInterval(simpan,1000);addEventListener("pagehide",simpan);document.addEventListener("visibilitychange",simpan);
+ const hapus=document.createElement("button");hapus.type="button";hapus.textContent="Kosongkan isian";hapus.style.background="#b3261e";f.after(hapus);
+ hapus.onclick=()=>{if(!confirm("Hapus semua isian di HP ini?"))return;clearInterval(jam);removeEventListener("pagehide",simpan);document.removeEventListener("visibilitychange",simpan);localStorage.removeItem(K);location.reload()}}
 if(ADMIN){$("adm").hidden=false;$("kirim").hidden=true;let D=[];const s=()=>$("sandi").value,pilih=()=>D[$("list").value];
  $("muat").onclick=coba(async()=>{D=(await api({aksi:"daftarNikah",sandi:s()})).data;$("list").innerHTML='<option value="">- pilih pendaftar ('+D.length+') -</option>';D.forEach((d,i)=>$("list").add(new Option(d.waktu+" "+d.nama,i)))});
  $("list").onchange=()=>{const d=pilih();if(!d)return;f.reset();for(const e of [...f.elements]){const v=d.isi[e.name];if(!e.name)continue;if(v){e.value=v;f.onchange({target:e})}}atur()};
