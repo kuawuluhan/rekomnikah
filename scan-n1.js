@@ -56,7 +56,15 @@ let svc;
 async function ocr(){if(svc)return svc;let m;for(const u of ["https://esm.sh/ppu-paddle-ocr@6.12.0/web","https://cdn.jsdelivr.net/npm/ppu-paddle-ocr@6.12.0/web/+esm"]){try{m=await import(u);break}catch(e){}}
  if(!m)throw Error("PaddleOCR gagal dimuat, periksa koneksi");const S=m.PaddleOcrService||m.default.PaddleOcrService,kecil=m.V6_SMALL_MODEL;
  try{const s=new S(kecil?{model:kecil}:undefined);await s.initialize();return svc=s}catch(e){const s=new S();await s.initialize();return svc=s}}
-const AI_KEY="AI_STUDIO_KEY_KUWULUHAN",AI_MODEL="gemini-3.5-flash-lite";
+async function vision(c){
+ const r=await(await fetch("https://script.google.com/macros/s/AKfycbxEwSlyzsc91YAWxG2tKWlKmp0SP_nT31wrn3Oh-7UfXiHu66FfmgpCbpEobkNfyq3t/exec",{
+  method:"POST",
+  body:JSON.stringify({aksi:"ocr",foto:c.toDataURL("image/jpeg",.85).split(",")[1]})
+ })).json();
+ if(!r.ok)throw Error(r.pesan);
+ return r.kata
+}
+const box=document.createElement("div");box.innerHTML="<small>Foto N1 dibaca via Google AI Studio (cadangan: PaddleOCR).</small> ";
 function ambilKey(paksa){let k=paksa?"":(localStorage.getItem(AI_KEY)||"").trim();if(!k){k=(prompt("Masukkan API Key Google AI Studio (AIzaSy...):")||"").trim();if(!k)throw Error("API Key Google AI Studio belum diisi");localStorage.setItem(AI_KEY,k)}return k}
 async function vision(c){
  const key=ambilKey(false);
