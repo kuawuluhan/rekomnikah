@@ -16,7 +16,7 @@ function orang(s,judul,ortu){let h="";
  h+=F("nama_"+s,"Nama")+'<div data-ada="'+(ortu?s:"")+'">'+F("nik_"+s,"NIK")+F("tempat_lahir_"+s,"Tempat Lahir")+F("tgl_lahir_"+s,"Tanggal Lahir","date")+(ortu?'<label><input type="checkbox" data-sama="'+s+'" style="width:auto"> Alamat sama dengan calon '+s.replace(/^(ayah|ibu)/,"")+'</label>':"")+wil(["provinsi","kabupaten","kecamatan","kelurahan"].map(x=>"id_"+x+"_"+s),L)+F("rt_"+s,"RT")+F("rw_"+s,"RW")+F("alamat_"+s,"Alamat (jalan/dusun, no. rumah)")+F("agama_"+s,"Agama","",["ISLAM"])+F("pekerjaan_"+s,"Pekerjaan","",JOB);
  if(!ortu)h+=F("pekerjaan_lainnya_"+s,"Jika Pekerjaan Lainnya")+F("status_"+s,"Status","",["BELUM KAWIN","KAWIN","CERAI HIDUP","CERAI MATI"])+F("pendidikan_"+s,"Pendidikan","",EDU)+F("no_"+s,"No HP","tel")+F("email_"+s,"Email","email");
  return '<details><summary>'+judul+'</summary>'+h+'</div></details>'}
-f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+wil(["id_provinsi","id_kabkota","id_kecamatan"],L)+F("id_kua","KUA")+F("nikahdi","Nikah Di","",["DI KUA","DI LUAR KUA"])+F("tgl_akad","Tanggal Akad","date")+F("jamakad","Jam Akad","",Array.from({length:40},(_,i)=>String(1+(i>>1)).padStart(2,"0")+(i%2?":30":":00")))+F("no_dispensasi","No. Surat Dispensasi Kecamatan (jika ada)")+'<div id="luar">'+F("id_desa","Desa lokasi akad","",DESA_WULUHAN)+F("lokasi_akad","Alamat Lokasi Akad")+'</div></details>'
+f.innerHTML='<details open><summary>Jadwal & Lokasi Akad</summary>'+F("nikahdi","Nikah Di","",["DI KUA","DI LUAR KUA"])+F("tgl_akad","Tanggal Akad","date")+F("jamakad","Jam Akad","",Array.from({length:40},(_,i)=>String(1+(i>>1)).padStart(2,"0")+(i%2?":30":":00")))+F("no_dispensasi","No. Surat Dispensasi Kecamatan (jika ada)")+'<div id="luar">'+F("id_desa","Desa lokasi akad","",DESA_WULUHAN)+F("lokasi_akad","Alamat Lokasi Akad")+'</div></details>'
 +orang("suami","Calon Suami")+orang("ayahsuami","Ayah Suami",1)+orang("ibusuami","Ibu Suami",1)+orang("istri","Calon Istri")+orang("ayahistri","Ayah Istri",1)+orang("ibuistri","Ibu Istri",1)+'<button id="kirim">Kirim ke KUA</button>';
 const EMAIL="kua.wuluhan@gmail.com";
 // bawaan: pendidikan SLTA, email KUA, No HP boleh kosong
@@ -53,7 +53,7 @@ function atur(){
  $("luar").hidden=false;$("luar").querySelectorAll("input,select").forEach(e=>e.disabled=false);
  E("no_dispensasi").required=false;
  for(const s of ["suami","istri"])E("pekerjaan_lainnya_"+s).required=/LAINNYA/.test(E("pekerjaan_"+s).value);samakan()}
-f.onchange=ev=>{const s=ev.target;if(s.dataset.w){const g=s.dataset.w.split(","),i=g.indexOf(s.name),k=s.selectedOptions[0]?.dataset.k;g.slice(i+1).forEach((n,j)=>isi(E(n),!j&&k?W[k]||[]:[]));if(s.name=="id_kecamatan")E("id_kua").value=s.value?"KUA "+s.value:""}atur();syncLokasiAkad(s)};
+f.onchange=ev=>{const s=ev.target;if(s.dataset.w){const g=s.dataset.w.split(","),i=g.indexOf(s.name),k=s.selectedOptions[0]?.dataset.k;g.slice(i+1).forEach((n,j)=>isi(E(n),!j&&k?W[k]||[]:[]))}atur();syncLokasiAkad(s)};
 f.addEventListener("input",ev=>{if(["alamat_istri","rt_istri","rw_istri"].includes(ev.target.name)&&E("nikahdi").value=="DI LUAR KUA")syncLokasiAkad(ev.target)});
 atur();syncLokasiAkad();
 const ambilForm=()=>{const d=Object.fromEntries([...new FormData(f)].filter(x=>x[1]));for(const s of ["suami","istri"])d["email_"+s]||=EMAIL;return d};
